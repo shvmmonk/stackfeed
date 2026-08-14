@@ -41,13 +41,27 @@ npm run ingest         # pull Hacker News + GitHub Trending + seed
 
 | Source          | How                          | Cadence                 |
 | --------------- | ---------------------------- | ----------------------- |
-| Hacker News     | Official free JSON API       | Hourly (`/api/cron/hackernews`) |
-| GitHub Trending | Cheerio scrape, cached to DB | Hourly (`/api/cron/github-trending`) |
-| Hackathons/events | Seed/demo until Devpost, Unstop, MLH scrapers ship | Daily (`/api/cron/seed`) |
+| Hacker News     | Official free JSON API       | Hourly                  |
+| GitHub Trending | Cheerio scrape, cached to DB | Hourly                  |
+| MLH + Devpost   | JSON APIs (real listings)    | Daily                   |
+| Unstop          | Stub (needs Playwright)      | —                       |
+| Hackathons/events seed | Demo data until real scrapers cover them | Daily |
 
-- Dedup is handled by a unique `source_url` per item (e.g. `hn:123`, `github:owner/repo`).
-- Cron routes are protected by a `Bearer CRON_SECRET` check; Vercel Cron sends it automatically.
-- Run locally: `npm run ingest [hackernews|github-trending|seed ...]`.
+### Cron scheduling (Vercel)
+
+- **Vercel free (Hobby)** allows only **1 cron job per day**. `vercel.json`
+  ships with a single daily job → `/api/cron/ingest`, which runs every source.
+- **Hourly freshness on Hobby:** use the included GitHub Actions workflow
+  (`.github/workflows/ingest-hourly.yml`) — set `CRON_SECRET` and `STACKFE_URL`
+  as repo secrets, and it calls `/api/cron/ingest` every hour for free.
+- **Upgrade to Pro** to unlock hourly Vercel Crons directly (set `CRON_SECRET`
+  in the dashboard; Vercel Cron sends it automatically).
+
+Other cron routes (`/api/cron/hackernews`, `.../hackathons`, `.../digest`, …)
+still exist as manual trigger endpoints.
+
+- Dedup is handled by a unique `source_url` per item (e.g. `hn:123`, `github:owner/repo`, `devpost:29541`).
+- Run locally: `npm run ingest [hackernews|github-trending|hackathons|seed ...]`.
 
 ## MVP scope → status
 

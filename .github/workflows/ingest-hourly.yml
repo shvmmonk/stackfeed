@@ -1,0 +1,30 @@
+name: StackFeed hourly ingest
+
+# Optional: get hourly freshness on the Vercel free (Hobby) plan, which is
+# limited to 1 cron job/day. This runs a GitHub Actions workflow every hour
+# and calls your cron route. It keeps the feed fresh without paying for Pro.
+#
+# Setup:
+#   1. Set CRON_SECRET in both Vercel and GitHub repo secrets (same value).
+#   2. Set STACKFEED_URL repo secret to your deployed URL, e.g. https://stackfeed.vercel.app
+#   3. Enable "Allow GitHub Actions to create and approve pull requests" is NOT needed.
+#   4. Keep the Actions tab enabled on the repo.
+#
+# Note: Actions minutes are limited on free plans (~2,000/month); this uses
+# ~24 runs/day × ~30s = ~12 hours/month, well within the free allowance.
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly, offset to avoid peak minutes
+  workflow_dispatch: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger StackFeed ingestion
+        run: |
+          curl -fsS -m 240 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.STACKFE_URL }}/api/cron/ingest" \
+            || echo "ingestion request failed"

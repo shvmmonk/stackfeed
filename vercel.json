@@ -1,9 +1,8 @@
 {
   "crons": [
-    { "path": "/api/cron/hackernews", "schedule": "0 * * * *" },
-    { "path": "/api/cron/github-trending", "schedule": "30 * * * *" },
-    { "path": "/api/cron/seed", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/hackathons", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/digest", "schedule": "0 9 * * *" }
+    {
+      "path": "/api/cron/ingest",
+      "schedule": "0 6 * * *"
+    }
   ]
 }
