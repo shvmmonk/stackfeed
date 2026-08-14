@@ -5,9 +5,13 @@ import type { FeedItem, ItemTypeFilter } from "./types";
 import { expandQuery, matchesExpanded } from "./search-synonyms";
 
 // Local JSON-file store used when Supabase is not configured (dev/demo mode).
-// On Vercel this mode is not persistent; use Supabase for production.
+// On Vercel the project dir is read-only, so writes go to /tmp (ephemeral but
+// writable). Use Supabase for durable production storage.
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR =
+  process.env.VERCEL === "1"
+    ? path.join("/tmp", "stackfeed-data")
+    : path.join(process.cwd(), ".data");
 const ITEMS_FILE = path.join(DATA_DIR, "items.json");
 const BOOKMARKS_FILE = path.join(DATA_DIR, "bookmarks.json");
 
