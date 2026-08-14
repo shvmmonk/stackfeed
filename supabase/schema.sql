@@ -26,8 +26,10 @@ create table if not exists public.items (
 );
 
 -- Dedup: same event scraped from multiple sources collapses to one row.
-create unique index if not exists items_source_url_key on public.items (source_url)
-  where source_url is not null;
+-- NOTE: must be a NON-partial unique index — PostgREST's ON CONFLICT
+-- (source_url) cannot target a partial index, so upserts silently failed.
+-- A plain unique index still allows multiple NULLs (Postgres treats them as distinct).
+create unique index if not exists items_source_url_key on public.items (source_url);
 
 create index if not exists items_type_idx on public.items (type);
 create index if not exists items_deadline_idx on public.items (deadline);
@@ -97,3 +99,49 @@ create policy "bookmarks are insert for owner"
 
 create policy "bookmarks are delete for owner"
   on public.bookmarks for delete using (auth.uid() = user_id);
+
+-- Reliable full-text search used by the app (see data.ts).
+-- PostgREST's `wfts` (websearch) operator drops OR clauses and the `|` pipe
+-- is not honored by websearch_to_tsquery here, so the app passes an "OR"
+-- joined query to this function instead.
+create or replace function public.search_items(
+  query_text text,
+  page_limit int default 20,
+  page_offset int default 0
+)
+returns table (
+  id uuid,
+  type text,
+  title text,
+  summary text,
+  source text,
+  url text,
+  source_url text,
+  date timestamptz,
+  deadline timestamptz,
+  location text,
+  tags text[],
+  image_url text,
+  details jsonb,
+  published_at timestamptz,
+  created_at timestamptz,
+  updated_at timestamptz,
+  total bigint
+)
+language plpgsql stable
+as $$
+declare
+  q tsquery := websearch_to_tsquery('english', query_text);
+begin
+  return query
+  select
+    it.id, it.type, it.title, it.summary, it.source, it.url, it.source_url,
+    it.date, it.deadline, it.location, it.tags, it.image_url, it.details,
+    it.published_at, it.created_at, it.updated_at,
+    count(*) over ()::bigint as total
+  from public.items it
+  where it.search @@ q
+  order by it.created_at desc
+  limit page_limit offset page_offset;
+end;
+$$;

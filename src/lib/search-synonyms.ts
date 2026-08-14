@@ -54,6 +54,17 @@ const SYNONYMS: Record<string, string[]> = {
   webinar: ["event", "talk", "live", "online"],
 };
 
+function keyMatches(key: string, q: string): boolean {
+  if (key === q) return true;
+  if (key.startsWith(q)) {
+    // Only treat as a match when q is a whole-word prefix ("open" → "open-source"),
+    // not a random substring ("ai" must NOT match "blockchain"/"openai").
+    const rest = key.slice(q.length);
+    return rest.length > 0 && /^[\s-]/.test(rest);
+  }
+  return q.split(/\s+/).includes(key);
+}
+
 // Expand a query string into a list of keywords to match against.
 // Always includes the original query, plus synonyms for any known terms.
 export function expandQuery(rawQuery: string): string[] {
@@ -62,7 +73,7 @@ export function expandQuery(rawQuery: string): string[] {
 
   const terms = new Set<string>();
   for (const [key, related] of Object.entries(SYNONYMS)) {
-    if (q === key || q.split(/\s+/).includes(key) || key.includes(q)) {
+    if (keyMatches(key, q)) {
       terms.add(key);
       related.forEach((r) => terms.add(r));
     }
@@ -98,9 +109,11 @@ export function matchesExpanded(
 }
 
 // Build the OR-query string used by Postgres websearch.
+// NOTE: use the word "OR", not "|" — websearch_to_tsquery on Supabase/Postgres
+// treats the pipe as a literal and matches nothing.
 export function buildSearchQuery(rawQuery: string): string {
   const terms = expandQuery(rawQuery).filter((t) => t.length >= 2);
   return terms
     .map((t) => (t.includes(" ") ? `"${t}"` : t))
-    .join(" | ");
+    .join(" OR ");
 }
