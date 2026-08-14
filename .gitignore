@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local demo store (used when Supabase env vars are absent)
+/.data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

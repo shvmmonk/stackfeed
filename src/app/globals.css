@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Class-based dark mode: the `.dark` class on <html> drives dark theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-edge: var(--border-subtle);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Dark is the default theme. */
+:root {
+  --background: #09090b;
+  --foreground: #e4e4e7;
+  --surface: #101014;
+  --surface-2: #17171c;
+  --border-subtle: #26262c;
+  --muted: #8b8b93;
+  --accent: #f5c542;
+  --accent-soft: rgba(245, 197, 66, 0.14);
+  --card-border: #26262c;
+  --chip-bg: rgba(39, 39, 42, 0.6);
+  --input-bg: #101014;
+  --text-primary: #fafafa;
+  --text-soft: #e4e4e7;
+  --text-dim: #a1a1aa;
+  --text-mute: #71717a;
+  --btn-primary: #f4f4f5;
+  --btn-primary-text: #18181b;
+  --dots-inactive: #52525b;
+}
+
+/* Optional light theme. */
+.light {
+  --background: #fafafa;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --border-subtle: #e4e4e7;
+  --muted: #71717a;
+  --accent: #d97706;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+  --card-border: #e4e4e7;
+  --chip-bg: rgba(228, 228, 231, 0.7);
+  --input-bg: #ffffff;
+  --text-primary: #18181b;
+  --text-soft: #3f3f46;
+  --text-dim: #71717a;
+  --text-mute: #a1a1aa;
+  --btn-primary: #18181b;
+  --btn-primary-text: #fafafa;
+  --dots-inactive: #d4d4d8;
+}
+
+html {
+  scrollbar-color: #3f3f46 var(--background);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Invert the zinc utility classes actually used in the UI for light mode. */
+.light .text-zinc-50 { color: var(--text-primary); }
+.light .text-zinc-100 { color: var(--text-primary); }
+.light .text-zinc-200 { color: var(--text-soft); }
+.light .text-zinc-300 { color: var(--text-soft); }
+.light .text-zinc-400 { color: var(--text-dim); }
+.light .text-zinc-500 { color: var(--text-mute); }
+.light .text-zinc-600 { color: var(--text-mute); }
+.light .text-zinc-900 { color: var(--btn-primary-text); }
+.light .text-zinc-950 { color: var(--btn-primary-text); }
+.light .hover\:text-zinc-100:hover { color: var(--text-primary); }
+.light .hover\:text-zinc-200:hover { color: var(--text-soft); }
+.light .bg-zinc-100 { background: var(--btn-primary); }
+.light .bg-zinc-800 { background: #e4e4e7; }
+.light .bg-zinc-800\/70 { background: rgba(228, 228, 231, 0.7); }
+.light .bg-zinc-900\/60 { background: rgba(244, 244, 245, 0.6); }
+.light .bg-zinc-600 { background: var(--dots-inactive); }
+.light .bg-zinc-500\/15 { background: rgba(161, 161, 170, 0.15); }
+.light .hover\:bg-zinc-400:hover { background: var(--dots-inactive); }
+.light .hover\:bg-zinc-800\/60:hover { background: rgba(228, 228, 231, 0.7); }
+.light .border-zinc-700 { border-color: var(--dots-inactive); }
+.light .border-zinc-600 { border-color: var(--dots-inactive); }
+.light .border-zinc-500 { border-color: var(--text-mute); }
+.light .hover\:border-zinc-600:hover { border-color: var(--text-mute); }
+.light .hover\:border-zinc-500:hover { border-color: var(--text-mute); }
+.light .text-violet-300 { color: #6d28d9; }
+.light .text-sky-300 { color: #0369a1; }
+.light .text-emerald-300 { color: #047857; }
+.light .text-amber-300 { color: #b45309; }
+.light .text-orange-300 { color: #c2410c; }
+.light .text-red-300 { color: #b91c1c; }
+
+/* Hide scrollbars in horizontal tab rows on touch */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-card-in {
+  animation: cardIn 0.22s ease-out both;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.animate-pulse-dot {
+  animation: pulseDot 1.4s ease-in-out infinite;
 }
