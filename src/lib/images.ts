@@ -27,6 +27,7 @@ export const IMAGES = {
   startup: u("photo-1521737604893-d14cc237f11d"),
   mobile: u("photo-1512941937669-90a1b58e7e9c"),
   crypto: u("photo-1639322537228-f710d846310a"),
+  blockchain: u("photo-1621504450181-5d356f61d307"),
   engineer: u("photo-1581091226825-a6a2a5aee158"),
   workspace: u("photo-1497366216548-37526070297c"),
   circuit: u("photo-1555617981-11acbc37b8b3"),
