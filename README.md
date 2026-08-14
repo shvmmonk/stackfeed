@@ -26,6 +26,14 @@ npm run dev            # http://localhost:3000
 npm run ingest         # pull Hacker News + GitHub Trending + seed
 ```
 
+## Live deployment (current)
+
+- **URL:** https://stackfeed-app.vercel.app (Vercel, project `stackfeed`, GitHub repo `shvmmonk/stackfeed`)
+- **Git auto-deploy:** repo connected → push on `main` auto-deploys to production
+- **CRON_SECRET:** set in Vercel (production/preview/development) **and** as a GitHub repo secret (same value) — protects `/api/cron/ingest` and powers the hourly workflow
+- **Scheduling:** Vercel daily cron `0 6 * * *` + GitHub Actions hourly refresh (`.github/workflows/ingest-hourly.yml`); `STACKFE_URL` repo secret = deployed URL
+- **Demo mode** (no Supabase yet): feed auto-seeds 23 curated cards per fresh instance; durable storage + real auth come with Supabase (below)
+
 ## Pointing it at Supabase (production)
 
 1. Create a Supabase project.
